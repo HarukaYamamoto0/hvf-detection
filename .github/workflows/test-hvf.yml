@@ -1,39 +1,17 @@
-name: Test HVF detection
+- name: Run TypeScript test
+  run: bun run src/hvf/test-hvf.ts
 
-on:
-  push:
-    branches:
-      - main
+- name: Compile test
+  id: compile
+  if: ${{ !cancelled() }}
+  run: |
+    mkdir -p build
+    bun build src/hvf/test-hvf.ts \
+      --compile \
+      --minify \
+      --bytecode \
+      --outfile=build/test-hvf
 
-jobs:
-  test:
-    strategy:
-      fail-fast: false
-      matrix:
-        os:
-          - macos-15-intel
-          - macos-15
-
-    runs-on: ${{ matrix.os }}
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-
-      - name: Run TypeScript test
-        run: bun run src/hvf/test-hvf.ts
-
-      - name: Compile test
-        run: |
-          mkdir -p build
-          bun build src/hvf/test-hvf.ts \
-            --compile \
-            --minify \
-            --bytecode \
-            --outfile=build/test-hvf
-
-      - name: Run compiled binary
-        run: ./build/test-hvf
+- name: Run compiled binary
+  if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
+  run: ./build/test-hvf
