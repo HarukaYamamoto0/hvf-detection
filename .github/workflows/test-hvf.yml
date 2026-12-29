@@ -3,7 +3,7 @@ name: Test HVF detection
 on:
   push:
     branches:
-      - test/hvf-detection
+      - main
 
 jobs:
   test:
